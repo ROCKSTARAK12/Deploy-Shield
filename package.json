@@ -2,9 +2,12 @@
   "name": "deployshield",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "app/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "jest --runInBand",
+    "start": "node app/server.js",
+    "dev": "nodemon app/server.js",
+    "test:coverage": "jest --coverage --runInBand"
   },
   "keywords": [],
   "author": "",

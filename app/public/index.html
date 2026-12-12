@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>DeployShield | AWS DevOps</title>
+
+    <link rel="stylesheet" href="/style.css">
+
+    <script src="/script.js" defer></script>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header>
+            <div>
+                <h1>DeployShield</h1>
+                <p>AWS Blue-Green CI/CD Pipeline</p>
+            </div>
+
+            <span id="statusBadge" class="badge">
+                Connecting...
+            </span>
+        </header>
+
+        <section class="hero" id="hero">
+
+            <p class="label">CURRENT RELEASE</p>
+
+            <h2 id="version">Loading...</h2>
+
+            <p id="release">Detecting release...</p>
+
+            <div class="hero-footer">
+                Automated delivery. Reliable releases.
+            </div>
+
+        </section>
+
+        <section class="grid">
+
+            <article class="card">
+                <p>Health Status</p>
+                <h3 id="health">--</h3>
+            </article>
+
+            <article class="card">
+                <p>Instance ID</p>
+                <h3 id="instance">--</h3>
+            </article>
+
+            <article class="card">
+                <p>AWS Region</p>
+                <h3 id="region">--</h3>
+            </article>
+
+            <article class="card">
+                <p>Availability Zone</p>
+                <h3 id="az">--</h3>
+            </article>
+
+            <article class="card">
+                <p>Server Uptime</p>
+                <h3 id="uptime">--</h3>
+            </article>
+
+            <article class="card">
+                <p>Git Commit</p>
+                <h3 id="commit">--</h3>
+            </article>
+
+        </section>
+
+        <section class="card monitor">
+
+            <div class="monitor-header">
+                <h3>Live Health Monitor</h3>
+                <span id="httpStatus">--</span>
+            </div>
+
+            <div id="healthHistory"
+                 class="health-history">
+            </div>
+
+            <p id="lastChecked">
+                Waiting for health check...
+            </p>
+
+        </section>
+
+        <section class="card">
+            <h3>Deployment Pipeline</h3>
+
+            <div class="pipeline">
+                <span>GitHub</span>
+                <span>→</span>
+                <span>CodeBuild</span>
+                <span>→</span>
+                <span>CodeDeploy</span>
+                <span>→</span>
+                <span>Production</span>
+            </div>
+
+            <p class="note">
+                Planned AWS delivery architecture
+            </p>
+        </section>
+
+        <footer>
+            DeployShield | AWS DevOps Project
+        </footer>
+
+    </main>
+
+</body>
+</html>

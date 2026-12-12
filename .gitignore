@@ -30,3 +30,20 @@ Thumbs.db
 # Private keys
 *.pem
 *.key
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+tfplan
+*.tfplan
+crash.log
+crash.*.log
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
