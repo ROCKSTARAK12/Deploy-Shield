@@ -1,0 +1,4 @@
+aws_region   = "ap-south-1"
+project_name = "deployshield"
+environment  = "production"
+app_port     = 3000
