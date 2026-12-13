@@ -31,4 +31,8 @@ Last Updated: 2026-12-13
 - **Scenario 1 Pre-Switch Rejection (Run `49124631894`)**: `FORCE_UNHEALTHY=true` caused HTTP `503` on standby Green; `scripts/deploy.sh` aborted before modifying ALB; Blue v2 remained healthy at weight `100`.
 - **Scenario 2 Post-Switch Rollback (Run `49124822731`)**: Controlled post-switch failure triggered `rollback_listener`, restoring ALB listener weights to `blue=100, green=0` and verifying healthy `v2.0.0` restoration.
 - **CloudWatch Monitoring**: Created `DeployShield-Production` dashboard and 2 alarms (`deployshield-alb-target-5xx-high`, `deployshield-alb-high-latency`); verified `18,204` RequestCount datapoint and `OK` alarm states.
-- **Documentation**: Created `README.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT_GUIDE.md`, `docs/TEST_REPORT.md`, `docs/DEMO_GUIDE.md`, `docs/VIVA_PREPARATION.md`, `docs/PROJECT_REPORT.md`, and `docs/CLEANUP_GUIDE.md`.
+- **Documentation**: Created `README.md`, `docs/ARCHITECTURE.md`, `docs/DEPLOYMENT_GUIDE.md`, `docs/TEST_REPORT.md`, `docs/DEMO_GUIDE.md`, `docs/VIVA_PREPARATION.md`, `docs/PROJECT_REPORT.md`, `docs/CLEANUP_GUIDE.md`, and the three PDF books (`DeployShield_Complete_Viva_Masterbook.pdf`, `DeployShield_Last_Minute_Revision.pdf`, `DeployShield_Live_Demo_Guide.pdf`).
+- **Viva Start State Restored (2026-12-13 21:20 IST)**:
+  - `main` (`5d52a19`, `7d4deec`) serves **ShopShield V1 (`1.0.0`, `coupon: false`)** on **Blue** (`100%` ALB weight) via GitHub Actions Runs `49129781268` and `49129906771`; **Green** stands by healthy at `0%` ALB weight.
+  - **V2 (`2.0.0`, `SAVE10`)** is tested (`11/11` pass, `0` vulns) and staged on `origin/release/v2-save10` (`230f32c`) without premature deployment.
+  - Viva PowerShell helpers ready: `demo/trigger-v2-deploy.ps1` and `demo/rollback-to-blue.ps1`.
