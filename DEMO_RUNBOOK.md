@@ -43,4 +43,3 @@ Cleanup is NOT scheduled or automatically executed while demo is still needed.
 - Pre-traffic unhealthy revision d-LH6GJQZ6M rejected.
 - Post-traffic failure d-9L36R507M triggered rollback d-Z5OXRPZ6M, which succeeded.
 - GitHub Connector repository access remains the source-stage blocker; do not claim end-to-end GitHub pipeline success until resolved.
-
