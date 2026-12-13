@@ -13,7 +13,16 @@ const startedAt = new Date().toISOString();
 
 app.disable("x-powered-by");
 
-app.use(helmet());
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            directives: {
+                upgradeInsecureRequests: null
+            }
+        },
+        strictTransportSecurity: false
+    })
+);
 app.use(express.json());
 
 app.use(
