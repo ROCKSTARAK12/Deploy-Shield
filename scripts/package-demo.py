@@ -15,6 +15,6 @@ files+=list((root/'app').rglob('*'))+list((root/'scripts/deploy').rglob('*.sh'))
 commit=subprocess.check_output(['git','rev-parse','--short','HEAD'],cwd=root,text=True).strip()
 with zipfile.ZipFile(filename,'w',zipfile.ZIP_DEFLATED) as z:
  for f in files:
-  if f.is_file(): z.write(f,f.relative_to(root).as_posix())
+  if f.is_file(): z.writestr(f.relative_to(root).as_posix(), f.read_bytes().replace(bytes([13,10]),bytes([10])))
  z.writestr('release.json',json.dumps({'version':a.version,'release':a.color,'healthy':not a.unhealthy,'commit':commit,'failAfterTraffic':a.fail_after_traffic},indent=2))
 print(filename)
