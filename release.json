@@ -1,9 +1,9 @@
 {
-  "version": "1.0.0",
-  "release": "blue",
+  "version": "2.0.0",
+  "release": "green",
   "healthy": true,
   "features": {
-    "coupon": false,
+    "coupon": true,
     "couponCode": "SAVE10",
     "discountPercent": 10
   }
