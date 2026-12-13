@@ -27,6 +27,14 @@ crash.log
 .DS_Store
 Thumbs.db
 
+# Temporary deployment artifacts
+*.tar.gz
+*.tgz
+deploy-*.json
+*.backup
+load-tests/results/*.json
+!load-tests/results/README.md
+
 # Private keys
 *.pem
 *.key

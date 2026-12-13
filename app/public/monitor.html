@@ -1,121 +1,110 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>DeployShield | AWS DevOps</title>
-
-    <link rel="stylesheet" href="/style.css">
-
-    <script src="/script.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeployShield | Deployment Monitor</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/script.js" defer></script>
 </head>
-
 <body>
+  <main class="container">
+    <header>
+      <div>
+        <h1>DeployShield Monitor</h1>
+        <p>AWS Blue-Green CI/CD Pipeline Telemetry</p>
+      </div>
+      <div class="header-actions">
+        <a class="nav-link" href="/">Open ShopShield</a>
+        <span id="statusBadge" class="badge">Connecting...</span>
+      </div>
+    </header>
 
-    <main class="container">
+    <section class="hero" id="hero">
+      <p class="label">ACTIVE PRODUCTION ENVIRONMENT</p>
+      <h2 id="version">Loading...</h2>
+      <p id="release">Detecting active slot...</p>
+      <div class="hero-footer">
+        Automated Blue-Green delivery via GitHub Actions, Amazon S3, AWS SSM, and ALB weighted routing.
+      </div>
+    </section>
 
-        <header>
-            <div>
-                <h1>DeployShield</h1>
-                <p>AWS Blue-Green CI/CD Pipeline</p>
-            </div>
+    <section class="grid" aria-label="Instance and release metadata">
+      <article class="card">
+        <p>Health Status</p>
+        <h3 id="health">--</h3>
+      </article>
+      <article class="card">
+        <p>Deployment Environment</p>
+        <h3 id="envSlot">--</h3>
+      </article>
+      <article class="card">
+        <p>EC2 Instance ID</p>
+        <h3 id="instance">--</h3>
+      </article>
+      <article class="card">
+        <p>AWS Region</p>
+        <h3 id="region">--</h3>
+      </article>
+      <article class="card">
+        <p>Availability Zone</p>
+        <h3 id="az">--</h3>
+      </article>
+      <article class="card">
+        <p>Git Commit</p>
+        <h3 id="commit">--</h3>
+      </article>
+      <article class="card">
+        <p>Server Uptime</p>
+        <h3 id="uptime">--</h3>
+      </article>
+      <article class="card">
+        <p>Measured Response Time</p>
+        <h3 id="responseTime">--</h3>
+      </article>
+      <article class="card">
+        <p>Coupon Feature (v2.0+)</p>
+        <h3 id="featureStatus">--</h3>
+      </article>
+    </section>
 
-            <span id="statusBadge" class="badge">
-                Connecting...
-            </span>
-        </header>
+    <section class="card monitor">
+      <div class="monitor-header">
+        <h3>Live Health Check History (Current Browser Session)</h3>
+        <span id="httpStatus">--</span>
+      </div>
+      <div id="healthHistory" class="health-history" aria-label="Recent 30 browser health checks"></div>
+      <div class="monitor-meta">
+        <p id="lastChecked">Waiting for first health check...</p>
+        <p id="sampleStats" class="sample-stats">Browser-observed samples (not ALB configured weights): Blue 0 &middot; Green 0</p>
+      </div>
+    </section>
 
-        <section class="hero" id="hero">
+    <section class="card">
+      <h3>Deployment Architecture</h3>
+      <div class="pipeline" aria-label="Deployment pipeline stages">
+        <span>GitHub Actions</span>
+        <span>&rarr;</span>
+        <span>Build &amp; Test</span>
+        <span>&rarr;</span>
+        <span>Amazon S3</span>
+        <span>&rarr;</span>
+        <span>AWS SSM</span>
+        <span>&rarr;</span>
+        <span>EC2 (Blue / Green)</span>
+        <span>&rarr;</span>
+        <span>ALB</span>
+      </div>
+      <p class="note">
+        Code pushed to <code>main</code> runs Jest tests and dependency audits, authenticates to AWS via GitHub OIDC,
+        uploads an immutable release archive to S3, deploys to the standby ASG via SSM Run Command, validates
+        <code>/health</code> and <code>/version</code>, and switches ALB target group weights with automatic rollback on failure.
+      </p>
+    </section>
 
-            <p class="label">CURRENT RELEASE</p>
-
-            <h2 id="version">Loading...</h2>
-
-            <p id="release">Detecting release...</p>
-
-            <div class="hero-footer">
-                Automated delivery. Reliable releases.
-            </div>
-
-        </section>
-
-        <section class="grid">
-
-            <article class="card">
-                <p>Health Status</p>
-                <h3 id="health">--</h3>
-            </article>
-
-            <article class="card">
-                <p>Instance ID</p>
-                <h3 id="instance">--</h3>
-            </article>
-
-            <article class="card">
-                <p>AWS Region</p>
-                <h3 id="region">--</h3>
-            </article>
-
-            <article class="card">
-                <p>Availability Zone</p>
-                <h3 id="az">--</h3>
-            </article>
-
-            <article class="card">
-                <p>Server Uptime</p>
-                <h3 id="uptime">--</h3>
-            </article>
-
-            <article class="card">
-                <p>Git Commit</p>
-                <h3 id="commit">--</h3>
-            </article>
-
-        </section>
-
-        <section class="card monitor">
-
-            <div class="monitor-header">
-                <h3>Live Health Monitor</h3>
-                <span id="httpStatus">--</span>
-            </div>
-
-            <div id="healthHistory"
-                 class="health-history">
-            </div>
-
-            <p id="lastChecked">
-                Waiting for health check...
-            </p>
-
-        </section>
-
-        <section class="card">
-            <h3>Deployment Pipeline</h3>
-
-            <div class="pipeline">
-                <span>GitHub</span>
-                <span>→</span>
-                <span>CodeBuild</span>
-                <span>→</span>
-                <span>CodeDeploy</span>
-                <span>→</span>
-                <span>Production</span>
-            </div>
-
-            <p class="note">
-                Planned AWS delivery architecture
-            </p>
-        </section>
-
-        <footer>
-            DeployShield | AWS DevOps Project
-        </footer>
-
-    </main>
-
+    <footer>
+      DeployShield &middot; AWS Blue-Green CI/CD Project &middot; <a href="/">Return to ShopShield</a>
+    </footer>
+  </main>
 </body>
 </html>

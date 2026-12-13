@@ -1,8 +1,10 @@
 #!/bin/bash
-
 set -euo pipefail
 
 NODE_PATH=$(command -v node)
+
+# Remove legacy drop-in overrides to avoid stale environment variables
+rm -rf /etc/systemd/system/deployshield.service.d
 
 cat > /etc/systemd/system/deployshield.service <<EOF
 [Unit]
@@ -13,10 +15,10 @@ After=network.target
 Type=simple
 User=ec2-user
 WorkingDirectory=/opt/deployshield/app-release
-ExecStart=$NODE_PATH /opt/deployshield/app-release/app/server.js
+ExecStart=${NODE_PATH} /opt/deployshield/app-release/app/server.js
 Environment=NODE_ENV=production
 Environment=PORT=3000
-Environment=AWS_REGION=ap-south-1
+EnvironmentFile=-/etc/deployshield.env
 Restart=always
 RestartSec=5
 

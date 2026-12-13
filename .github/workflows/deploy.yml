@@ -1,0 +1,115 @@
+name: DeployShield Blue-Green CI/CD
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'app/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'release.json'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch:
+    inputs:
+      force_unhealthy:
+        description: 'Inject HTTP 503 health failure on standby to demonstrate pre-switch rejection'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+      simulate_post_switch_failure:
+        description: 'Trigger controlled post-switch validation failure to demonstrate automatic ALB rollback'
+        required: false
+        default: 'false'
+        type: choice
+        options:
+          - 'false'
+          - 'true'
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deployshield-production-deployment
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ap-south-1
+  AWS_OIDC_ROLE_ARN: arn:aws:iam::855203299893:role/deployshield-github-actions-role
+  ARTIFACT_BUCKET: deployshield-artifacts-855203299893
+  LISTENER_ARN: arn:aws:elasticloadbalancing:ap-south-1:855203299893:listener/app/deployshield-alb/a264e1807d5cfa58/3f53acebf96dcac9
+  BLUE_TG_ARN: arn:aws:elasticloadbalancing:ap-south-1:855203299893:targetgroup/deployshield-tg/e7c696f982d4491f
+  GREEN_TG_ARN: arn:aws:elasticloadbalancing:ap-south-1:855203299893:targetgroup/deployshield-green-tg/61a4e478d673ba04
+  BLUE_ASG: deployshield-blue-asg
+  GREEN_ASG: deployshield-green-asg
+  ALB_URL: http://deployshield-alb-603261641.ap-south-1.elb.amazonaws.com
+
+jobs:
+  build-test-and-deploy:
+    name: Build, Test, Audit & Blue-Green Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Jest and Supertest suite
+        run: npm test
+
+      - name: Run production dependency security audit
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Configure AWS credentials via GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_OIDC_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Verify AWS STS caller identity
+        run: aws sts get-caller-identity --query "[Account, Arn]" --output text
+
+      - name: Package immutable deployment artifact
+        id: package
+        run: |
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          ARTIFACT_PATH="/tmp/deployshield-${SHORT_SHA}.tar.gz"
+          sed -i 's/\r$//' scripts/*.sh
+          tar -czf "$ARTIFACT_PATH" app scripts package.json package-lock.json release.json
+          echo "short_sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+          echo "artifact_path=$ARTIFACT_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Execute Blue-Green deployment engine
+        env:
+          GIT_COMMIT: ${{ steps.package.outputs.short_sha }}
+          LOCAL_ARTIFACT_PATH: ${{ steps.package.outputs.artifact_path }}
+          FORCE_UNHEALTHY: ${{ github.event.inputs.force_unhealthy || 'false' }}
+          SIMULATE_POST_SWITCH_FAILURE: ${{ github.event.inputs.simulate_post_switch_failure || 'false' }}
+        run: |
+          chmod +x scripts/deploy.sh
+          bash scripts/deploy.sh
+
+      - name: Post-deployment public verification
+        if: always()
+        run: |
+          echo "### DeployShield Post-Run Public Check" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: \`$(git rev-parse --short HEAD)\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Health: \`$(curl -sS ${ALB_URL}/health)\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Version: \`$(curl -sS ${ALB_URL}/version)\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Listener Weights:" >> "$GITHUB_STEP_SUMMARY"
+          aws elbv2 describe-listeners --listener-arns "${LISTENER_ARN}" \
+            --query "Listeners[0].DefaultActions[0].ForwardConfig.TargetGroups[].[TargetGroupArn,Weight]" \
+            --output table >> "$GITHUB_STEP_SUMMARY" || true
