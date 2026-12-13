@@ -1,6 +1,6 @@
 # DeployShield IAM preparation
 
-This account-specific local configuration is NOT an AWS deployment.
+Historical IAM preparation notes. The stack was subsequently deployed with explicit paid-demo approval; see SETUP_PROGRESS.md and DEMO_RUNBOOK.md for current evidence.
 The user's confirmed account is configured only in ignored terraform.tfvars.
 The provider allowed_account_ids guard rejects a different account, and the
 local profile is deployshield. CI should set aws_profile=null and use temporary
@@ -37,7 +37,7 @@ the backend and never migrates state.
 
 ## Not yet ready for production
 
-- No roles have been created in AWS by this work.
+- Service roles are now deployed in the user account; no human IAM user/access keys were created.
 - Current console login is root. Choose an existing restricted IAM/SSO identity
   before deploying; new users/keys/admin access require explicit approval.
 - Human deployment permissions are separate from service roles. Never let EC2,
@@ -58,7 +58,7 @@ the backend and never migrates state.
 ## Deployment boundary
 
 IAM definitions currently share the existing networking Terraform root. An apply
-would include networking too; never treat this as an IAM-only apply. No apply,
+would include networking too; never treat this as an IAM-only apply. Earlier local-only restriction was superseded by explicit paid deployment approval. No further
 -target workaround, import or state migration is authorized by the local setup.
 Before a future deployment, explicitly approve the account, state location,
 resource list and cost. Keep teammate state out of this separate account.
@@ -69,3 +69,4 @@ References:
 - https://docs.aws.amazon.com/codedeploy/latest/userguide/getting-started-create-iam-instance-profile.html
 - https://docs.aws.amazon.com/codedeploy/latest/userguide/getting-started-create-service-role.html
 - https://docs.aws.amazon.com/codepipeline/latest/userguide/action-reference-CodeDeploy.html
+

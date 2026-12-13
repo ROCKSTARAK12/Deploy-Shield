@@ -36,3 +36,11 @@ all S3 object versions/delete markers. Terraform destroy removes the remaining
 ALB/NAT/EIP/VPC/IAM/pipeline stack. Verify project instances, volumes, public IPs,
 clone ASGs and stack resources are gone; check Billing after delayed updates.
 Cleanup is NOT scheduled or automatically executed while demo is still needed.
+
+## Verified rehearsal evidence
+- Live URL: http://deployshield-demo-977253469.ap-south-1.elb.amazonaws.com
+- Blue-green deployment d-7IK2OG07M succeeded.
+- Pre-traffic unhealthy revision d-LH6GJQZ6M rejected.
+- Post-traffic failure d-9L36R507M triggered rollback d-Z5OXRPZ6M, which succeeded.
+- GitHub Connector repository access remains the source-stage blocker; do not claim end-to-end GitHub pipeline success until resolved.
+
