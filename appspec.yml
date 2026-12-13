@@ -21,3 +21,7 @@ hooks:
     - location: scripts/deploy/validate.sh
       timeout: 90
       runas: root
+  AfterAllowTraffic:
+    - location: scripts/deploy/after-traffic.sh
+      timeout: 60
+      runas: root
