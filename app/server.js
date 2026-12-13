@@ -13,7 +13,17 @@ const startedAt = new Date().toISOString();
 
 app.disable("x-powered-by");
 
-app.use(helmet());
+// Set PUBLIC_HTTPS=true only after configuring a public HTTPS listener.
+// An HTTP-only ALB must not force its CSS/JS/fetch requests onto HTTPS.
+const publicHttps = process.env.PUBLIC_HTTPS === "true";
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: { upgradeInsecureRequests: publicHttps ? [] : null }
+    },
+    strictTransportSecurity: publicHttps
+        ? { maxAge: 31536000, includeSubDomains: true }
+        : false
+}));
 app.use(express.json());
 
 app.use(

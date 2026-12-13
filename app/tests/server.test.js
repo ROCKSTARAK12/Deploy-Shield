@@ -55,3 +55,29 @@ describe("DeployShield HTTP contract", () => {
         expect(response.body).toEqual({ error: "Route not found" });
     });
 });
+
+
+describe("Public transport security headers", () => {
+    const original = process.env.PUBLIC_HTTPS;
+    afterEach(() => {
+        if (original === undefined) delete process.env.PUBLIC_HTTPS;
+        else process.env.PUBLIC_HTTPS = original;
+    });
+    test("HTTP demo keeps CSP without upgrading assets to unavailable HTTPS", async () => {
+        process.env.PUBLIC_HTTPS = "false";
+        let httpApp;
+        jest.isolateModules(() => { httpApp = require("../server"); });
+        const response = await request(httpApp).get("/").expect(200);
+        expect(response.headers["content-security-policy"]).toContain("script-src 'self'");
+        expect(response.headers["content-security-policy"]).not.toContain("upgrade-insecure-requests");
+        expect(response.headers["strict-transport-security"]).toBeUndefined();
+    });
+    test("HTTPS deployments retain request upgrades and HSTS", async () => {
+        process.env.PUBLIC_HTTPS = "true";
+        let httpsApp;
+        jest.isolateModules(() => { httpsApp = require("../server"); });
+        const response = await request(httpsApp).get("/").expect(200);
+        expect(response.headers["content-security-policy"]).toContain("upgrade-insecure-requests");
+        expect(response.headers["strict-transport-security"]).toContain("max-age=31536000");
+    });
+});
