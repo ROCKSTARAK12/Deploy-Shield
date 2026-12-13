@@ -40,7 +40,7 @@ app.get("/version", (req, res) => {
     res.json({
         version: release.version,
         release: release.release,
-        commit: process.env.GIT_COMMIT || "local"
+        commit: release.commit || process.env.GIT_COMMIT || "local"
     });
 });
 
@@ -58,7 +58,7 @@ app.get("/api/info", (req, res) => {
         instance: process.env.INSTANCE_ID || os.hostname(),
         region: process.env.AWS_REGION || "Local",
         availabilityZone: process.env.AWS_AZ || "Local",
-        commit: process.env.GIT_COMMIT || "local",
+        commit: release.commit || process.env.GIT_COMMIT || "local",
         startedAt: startedAt,
         uptime: Math.floor(process.uptime()),
         strategy: "Blue-Green"

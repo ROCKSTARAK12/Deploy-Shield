@@ -1,0 +1,5 @@
+# Avoid an implicit machine-wide filesystem mirror hiding the locked provider.
+# No credentials or backend configuration belong in this file.
+provider_installation {
+  direct {}
+}

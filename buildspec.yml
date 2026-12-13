@@ -1,0 +1,22 @@
+version: 0.2
+phases:
+  install:
+    runtime-versions:
+      nodejs: 22
+    commands:
+      - npm ci --no-audit --no-fund
+  pre_build:
+    commands:
+      - npm test
+  build:
+    commands:
+      - node scripts/write-build-metadata.js
+artifacts:
+  files:
+    - app/**/*
+    - scripts/deploy/**/*
+    - package.json
+    - package-lock.json
+    - release.json
+    - appspec.yml
+  discard-paths: no

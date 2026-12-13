@@ -1,0 +1,33 @@
+#!/bin/bash
+set -euxo pipefail
+exec > >(tee /var/log/deployshield-bootstrap.log | logger -t deployshield-bootstrap -s 2>/dev/console) 2>&1
+dnf install -y nodejs24 nodejs24-npm ruby wget unzip
+alternatives --set node /usr/bin/node-24
+id deployshield >/dev/null 2>&1 || useradd --system --home /opt/deployshield --shell /sbin/nologin deployshield
+TOKEN=$(curl -fsS -X PUT -H 'X-aws-ec2-metadata-token-ttl-seconds: 21600' http://169.254.169.254/latest/api/token)
+INSTANCE=$(curl -fsS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/instance-id)
+AZ=$(curl -fsS -H "X-aws-ec2-metadata-token: $TOKEN" http://169.254.169.254/latest/meta-data/placement/availability-zone)
+cat >/etc/deployshield.env <<EOF
+PORT=${port}
+NODE_ENV=production
+AWS_REGION=${region}
+AWS_AZ=$AZ
+INSTANCE_ID=$INSTANCE
+GIT_COMMIT=bootstrap
+EOF
+chmod 644 /etc/deployshield.env
+cd /tmp
+wget -q https://aws-codedeploy-${region}.s3.${region}.amazonaws.com/latest/install -O codedeploy-install
+chmod +x codedeploy-install
+./codedeploy-install auto
+systemctl enable --now codedeploy-agent
+# Initial blue release is uploaded by the local provisioning operator.
+for attempt in $(seq 1 90); do
+  if aws s3 cp s3://${bucket}/bootstrap/blue.zip /tmp/blue.zip --region ${region}; then break; fi
+  sleep 10
+done
+mkdir -p /opt/deployshield
+unzip -o /tmp/blue.zip -d /opt/deployshield
+cd /opt/deployshield
+bash scripts/deploy/install.sh
+bash scripts/deploy/start.sh

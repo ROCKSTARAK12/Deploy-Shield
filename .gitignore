@@ -47,3 +47,18 @@ crash.*.log
 !.env.example
 *.pem
 *.key
+# Local setup cache and additional sensitive artifacts
+.npm-cache/
+*.plan
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+.aws-sam/
+
+# Allowlisted deployment packages and local evidence
+demo-artifacts/
